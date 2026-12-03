@@ -21,7 +21,9 @@
     "naver:sync": "tsx --env-file=.env.production.local scripts/naver-sync.ts",
     "naver:backfill:prod": "tsx --env-file=.env.production.local scripts/naver-backfill.ts",
     "coupang:sync": "tsx --env-file=.env.production.local scripts/coupang-sync.ts",
-    "coupang:backfill": "tsx --env-file=.env.production.local scripts/coupang-backfill.ts"
+    "coupang:backfill": "tsx --env-file=.env.production.local scripts/coupang-backfill.ts",
+    "db:migrate:prod": "tsx --env-file=.env.production.local src/db/migrate.ts",
+    "admin:create:prod": "tsx --env-file=.env.production.local scripts/admin-create.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
