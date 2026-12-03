@@ -63,7 +63,8 @@ export async function attemptLogin(
   // Atomic failure counting: one UPSERT ... RETURNING (concurrent guesses cannot overwrite each
   // other's increments). An expired lock restarts the count at 1; the lock is set in the same statement.
   const lockUntil = new Date(now.getTime() + LOGIN_LOCK_MINUTES * 60_000);
-  const expired = sql`(${loginFailures.lockedUntil} is not null and ${loginFailures.lockedUntil} <= ${now})`;
+  // Raw sql`` params bypass column mapping: postgres-js (prepare: false) cannot serialize a Date there, so pass ISO strings.
+  const expired = sql`(${loginFailures.lockedUntil} is not null and ${loginFailures.lockedUntil} <= ${now.toISOString()}::timestamptz)`;
   const nextCount = sql`(case when ${expired} then 1 else ${loginFailures.failedCount} + 1 end)`;
   const [upd] = await db
     .insert(loginFailures)
@@ -72,7 +73,7 @@ export async function attemptLogin(
       target: [loginFailures.username, loginFailures.ipHash],
       set: {
         failedCount: nextCount,
-        lockedUntil: sql`(case when ${nextCount} >= ${LOGIN_MAX_FAILURES} then ${lockUntil}::timestamptz when ${expired} then null else ${loginFailures.lockedUntil} end)`,
+        lockedUntil: sql`(case when ${nextCount} >= ${LOGIN_MAX_FAILURES} then ${lockUntil.toISOString()}::timestamptz when ${expired} then null else ${loginFailures.lockedUntil} end)`,
         updatedAt: now,
       },
     })
