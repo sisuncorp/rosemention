@@ -1,9 +1,24 @@
 {
-  "regions": ["hnd1"],
+  "framework": "nextjs",
+  "regions": [
+    "hnd1"
+  ],
   "crons": [
-    { "path": "/api/cron/rollup", "schedule": "0 18 * * *" },
-    { "path": "/api/cron/smartstore", "schedule": "10 18 * * *" },
-    { "path": "/api/cron/cafe24", "schedule": "20 18 * * *" },
-    { "path": "/api/cron/ads", "schedule": "30 18 * * *" }
+    {
+      "path": "/api/cron/rollup",
+      "schedule": "0 18 * * *"
+    },
+    {
+      "path": "/api/cron/smartstore",
+      "schedule": "10 18 * * *"
+    },
+    {
+      "path": "/api/cron/cafe24",
+      "schedule": "20 18 * * *"
+    },
+    {
+      "path": "/api/cron/ads",
+      "schedule": "30 18 * * *"
+    }
   ]
 }
