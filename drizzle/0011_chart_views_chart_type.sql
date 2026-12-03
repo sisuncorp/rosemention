@@ -1,0 +1,1 @@
+ALTER TABLE "chart_views" ADD COLUMN "chart" text;

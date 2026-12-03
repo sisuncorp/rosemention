@@ -1,0 +1,1 @@
+ALTER TABLE "cafe24_orders" ADD COLUMN "subscription" boolean DEFAULT false NOT NULL;

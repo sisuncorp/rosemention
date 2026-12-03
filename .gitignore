@@ -1,0 +1,21 @@
+.superpowers/
+.impeccable/
+node_modules/
+.next/
+.next-*/
+.env*
+!.env.example
+.vercel/
+.DS_Store
+
+.pglite/
+/coverage
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+
+# ad-hoc data exports (business data)
+/result.csv
+
+# 참든 쇼핑몰 스킨 원본 (다른 회사 자료라 이 저장소에 올리지 않음)
+/docs/superpowers/specs/cafe24-files/
