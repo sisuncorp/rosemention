@@ -3,7 +3,7 @@ import type { Db } from '@/db/client';
 import { cafe24Tokens, type Cafe24Token } from '@/db/schema';
 import { env } from '@/lib/config';
 
-export const CAFE24_API_VERSION = '2026-03-01';
+export const CAFE24_API_VERSION = '2026-09-01';
 export const CAFE24_SCOPE = 'mall.read_order';
 export const CAFE24_STATE_COOKIE = 'cdn_cafe24_state';
 
