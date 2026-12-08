@@ -20,8 +20,9 @@ npm run dev                  # http://localhost:3000
 - `npm run db:generate` 스키마 변경 후 SQL 마이그레이션 생성 (`drizzle/`)
 
 ## Production deploy
-- DB: Supabase **transaction pooler** URL을 `DATABASE_URL`로 쓰고 끝에 `?sslmode=require`를 붙인다
-  (예: `postgres://user:pass@aws-0-xx.pooler.supabase.com:6543/postgres?sslmode=require`).
+- DB: `DATABASE_URL`은 Supabase **session pooler(5432)**, `DATABASE_INGEST_URL`은 **transaction pooler(6543)**를 쓰고 끝에 `?sslmode=require`를 붙인다
+  (예: `postgres://user:pass@aws-0-xx.pooler.supabase.com:5432/postgres?sslmode=require`).
+  관리자 화면은 쿼리를 동시에 보내므로 `DATABASE_URL`을 6543으로 바꾸면 페이지가 응답하지 않는다(`src/db/client.ts` 주석 참고).
   TLS는 URL로만 제어한다. 드라이버는 `max: 3, idle_timeout: 20, prepare: false`(pooler 호환)로 연결한다.
   프로덕션(`NODE_ENV=production`)에서 postgres URL이 아니면 PGlite로 폴백하지 않고 시작 시 에러를 던진다.
 - 첫 사용 전에 프로덕션 DB에 마이그레이션과 관리자 생성을 한 번 실행한다:
