@@ -43,6 +43,8 @@ export function KpiCards({
   vendorMode?: VendorMode;
 }) {
   const cafe24Note = store === 'cafe24' ? undefined : '자사몰';
+  // 방문 지표는 자사몰에서만 수집되므로 스마트스토어·쿠팡 보기에서는 매출·주문만 보여준다.
+  const siteData = store === 'all' || store === 'cafe24';
   const ex = vendorMode === 'exclude' && (store === 'all' || store === 'smartstore') && !!ssSplit;
   const items = [
     {
@@ -60,9 +62,10 @@ export function KpiCards({
     { label: '세션', note: cafe24Note, value: formatNum(cur.sessions), delta: <Delta cur={cur.sessions} prev={prev.sessions} /> },
     { label: '페이지뷰', note: cafe24Note, value: formatNum(cur.pageviews), delta: <Delta cur={cur.pageviews} prev={prev.pageviews} /> },
   ];
+  const shown = siteData ? items : items.slice(0, 2);
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-      {items.map((it) => (
+    <div className={cn('grid grid-cols-2 gap-3', siteData && 'md:grid-cols-3 xl:grid-cols-6')}>
+      {shown.map((it) => (
         <Card key={it.label} size="sm">
           <CardContent className="space-y-1">
             <div className="text-xs text-muted-foreground">

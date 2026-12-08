@@ -48,7 +48,9 @@ export default async function Page({ searchParams }: { searchParams: SP }) {
     store === 'cafe24' || store === 'coupang' ? Promise.resolve(null) : getVendorBreakdown(db, range),
   ]);
   const coupangOn = coupangCredentials() !== null || coupangState !== null;
-  const empty = d.kpis.sessions === 0 && d.kpis.pageviews === 0;
+  // 방문·행동 데이터(세션, 퍼널, 채널 등)는 자사몰 스크립트로만 수집된다. 스마트스토어·쿠팡 보기에서는 섞이지 않게 숨긴다.
+  const siteData = store === 'all' || store === 'cafe24';
+  const empty = siteData && d.kpis.sessions === 0 && d.kpis.pageviews === 0;
 
   return (
     <div className="space-y-4">
@@ -79,7 +81,7 @@ export default async function Page({ searchParams }: { searchParams: SP }) {
       <SalesBreakdown store={store} sales={d.sales} supplement={d.supplement} ssSplit={d.ssSplit} vendorMode={vendor} />
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+        <Card className={siteData ? 'lg:col-span-2' : 'lg:col-span-3'}>
           <CardHeader>
             <CardTitle>
               일별 매출·주문 추이
@@ -90,51 +92,55 @@ export default async function Page({ searchParams }: { searchParams: SP }) {
             <TrendChart data={d.daily} store={store} />
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              구매 퍼널
-              <Cafe24Only store={store} />
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Funnel steps={d.funnel} />
-          </CardContent>
-        </Card>
+        {siteData ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                구매 퍼널
+                <Cafe24Only store={store} />
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Funnel steps={d.funnel} />
+            </CardContent>
+          </Card>
+        ) : null}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader className="flex-row items-center justify-between gap-2">
-            <CardTitle>
-              채널별 성과
-              <Cafe24Only store={store} />
-            </CardTitle>
-            <AttrToggle attr={attr} range={range} store={store} vendor={vendor} />
-          </CardHeader>
-          <CardContent>
-            <ChannelTable rows={d.channels} range={range} />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              인앱 브라우저 비중
-              <Cafe24Only store={store} />
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {d.inapp.length ? (
-              <InappChart data={d.inapp.map((r) => ({ label: inappLabel(r.inapp), sessions: r.sessions }))} />
-            ) : (
-              <p className="py-4 text-center text-sm text-muted-foreground">데이터가 없습니다.</p>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+      {siteData ? (
+        <div className="grid gap-4 lg:grid-cols-3">
+          <Card className="lg:col-span-2">
+            <CardHeader className="flex-row items-center justify-between gap-2">
+              <CardTitle>
+                채널별 성과
+                <Cafe24Only store={store} />
+              </CardTitle>
+              <AttrToggle attr={attr} range={range} store={store} vendor={vendor} />
+            </CardHeader>
+            <CardContent>
+              <ChannelTable rows={d.channels} range={range} />
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                인앱 브라우저 비중
+                <Cafe24Only store={store} />
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {d.inapp.length ? (
+                <InappChart data={d.inapp.map((r) => ({ label: inappLabel(r.inapp), sessions: r.sessions }))} />
+              ) : (
+                <p className="py-4 text-center text-sm text-muted-foreground">데이터가 없습니다.</p>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      ) : null}
 
       <div className="grid gap-4 lg:grid-cols-4">
-        <Card className="lg:col-span-2">
+        <Card className={siteData ? 'lg:col-span-2' : 'lg:col-span-4'}>
           <CardHeader>
             <CardTitle>
               인기 상품 TOP 10
@@ -145,28 +151,32 @@ export default async function Page({ searchParams }: { searchParams: SP }) {
             <ProductTable rows={d.products} store={store} />
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              캠페인·추적 링크 TOP
-              <Cafe24Only store={store} />
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <CampaignLists campaigns={d.campaigns} links={d.links} />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              기기·지역
-              <Cafe24Only store={store} />
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <DeviceRegion devices={d.devices} regions={d.regions} />
-          </CardContent>
-        </Card>
+        {siteData ? (
+          <>
+            <Card>
+              <CardHeader>
+                <CardTitle>
+                  캠페인·추적 링크 TOP
+                  <Cafe24Only store={store} />
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CampaignLists campaigns={d.campaigns} links={d.links} />
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>
+                  기기·지역
+                  <Cafe24Only store={store} />
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <DeviceRegion devices={d.devices} regions={d.regions} />
+              </CardContent>
+            </Card>
+          </>
+        ) : null}
       </div>
 
       {breakdown ? (
